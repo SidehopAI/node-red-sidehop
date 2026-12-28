@@ -1,0 +1,53 @@
+{
+  "name": "@sidehop/node-red-sidehop",
+  "version": "0.1.0",
+  "description": "Node-RED node for Sidehop: open models, 17 of them uncensored, through one OpenAI-compatible API.",
+  "license": "MIT",
+  "author": "Sidehop (https://sidehop.com/)",
+  "homepage": "https://sidehop.com/docs/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SidehopAI/node-red-sidehop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SidehopAI/node-red-sidehop/issues"
+  },
+  "keywords": [
+    "node-red",
+    "sidehop",
+    "ai",
+    "llm",
+    "chat",
+    "uncensored",
+    "openai-compatible",
+    "deepseek",
+    "glm",
+    "kimi",
+    "qwen"
+  ],
+  "engines": {
+    "node": ">=18.5"
+  },
+  "node-red": {
+    "version": ">=3.0.0",
+    "nodes": {
+      "sidehop": "nodes/sidehop.js"
+    }
+  },
+  "files": [
+    "nodes",
+    "lib",
+    "examples"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:live": "node --test test/live.mjs"
+  },
+  "devDependencies": {
+    "node-red": "^5.0.0",
+    "node-red-node-test-helper": "^0.3.5"
+  }
+}

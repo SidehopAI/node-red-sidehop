@@ -1,0 +1,183 @@
+<script type="text/html" data-template-name="sidehop-config">
+    <div class="form-row">
+        <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-config-input-name" placeholder="Sidehop">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-apiKey"><i class="fa fa-key"></i> API key</label>
+        <input type="password" id="node-config-input-apiKey">
+    </div>
+    <div class="form-row">
+        <label for="node-config-input-baseUrl"><i class="fa fa-globe"></i> Base URL</label>
+        <input type="text" id="node-config-input-baseUrl">
+    </div>
+    <div class="form-tips">Create a key at <a href="https://sidehop.com/dashboard/settings/keys/" target="_blank">sidehop.com</a>.</div>
+</script>
+
+<script type="text/html" data-help-name="sidehop-config">
+    <p>Your <a href="https://sidehop.com/" target="_blank">Sidehop</a> account. The API key is stored as a Node-RED credential, so it is left out when you export a flow.</p>
+</script>
+
+<script type="text/javascript">
+    RED.nodes.registerType("sidehop-config", {
+        category: "config",
+        defaults: {
+            name: { value: "" },
+            baseUrl: { value: "https://api.sidehop.com/v1", required: true, validate: RED.validators.regex(/^https?:\/\/\S+$/) }
+        },
+        credentials: {
+            apiKey: { type: "password" }
+        },
+        label: function () { return this.name || "Sidehop"; }
+    });
+</script>
+
+<script type="text/html" data-template-name="sidehop-chat">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name">
+    </div>
+    <div class="form-row">
+        <label for="node-input-account"><i class="fa fa-user"></i> Account</label>
+        <input type="text" id="node-input-account">
+    </div>
+    <div class="form-row">
+        <label for="node-input-model"><i class="fa fa-cube"></i> Model</label>
+        <select id="node-input-model" style="width: 70%"></select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-system"><i class="fa fa-comment-o"></i> System</label>
+        <textarea id="node-input-system" rows="4" style="width: 70%" placeholder="Optional instructions for the model"></textarea>
+    </div>
+    <div class="form-row">
+        <label for="node-input-temperature"><i class="fa fa-thermometer-half"></i> Temperature</label>
+        <input type="text" id="node-input-temperature" style="width: 100px" placeholder="1">
+    </div>
+    <div class="form-row">
+        <label for="node-input-maxTokens"><i class="fa fa-arrows-h"></i> Max tokens</label>
+        <input type="text" id="node-input-maxTokens" style="width: 100px" placeholder="model's own">
+    </div>
+    <div class="form-row">
+        <label for="node-input-reasoning"><i class="fa fa-lightbulb-o"></i> Reasoning</label>
+        <select id="node-input-reasoning" style="width: 70%">
+            <option value="">Model's default</option>
+            <option value="none">None</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select>
+    </div>
+    <div class="form-row">
+        <label for="node-input-timeout"><i class="fa fa-clock-o"></i> Timeout (s)</label>
+        <input type="text" id="node-input-timeout" style="width: 100px">
+    </div>
+    <div class="form-row">
+        <label>&nbsp;</label>
+        <input type="checkbox" id="node-input-json" style="width: auto; vertical-align: top">
+        <label for="node-input-json" style="width: 65%">Answer in JSON, parsed into an object</label>
+    </div>
+    <div class="form-row">
+        <label>&nbsp;</label>
+        <input type="checkbox" id="node-input-zdr" style="width: auto; vertical-align: top">
+        <label for="node-input-zdr" style="width: 65%">Zero data retention</label>
+    </div>
+    <div class="form-row">
+        <label>&nbsp;</label>
+        <input type="checkbox" id="node-input-eco" style="width: auto; vertical-align: top">
+        <label for="node-input-eco" style="width: 65%">Eco: 25% cheaper, may wait up to two minutes</label>
+    </div>
+</script>
+
+<script type="text/html" data-help-name="sidehop-chat">
+    <p>Sends a prompt to an open model on <a href="https://sidehop.com/" target="_blank">Sidehop</a> and passes on the answer.</p>
+
+    <h3>Inputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | array | object</span></dt>
+        <dd>the prompt, or a list of messages with <code>role</code> and <code>content</code> to carry on a conversation. Any other object is sent as JSON text.</dd>
+        <dt class="optional">sidehop <span class="property-type">object</span></dt>
+        <dd>request fields that replace the node's settings for this message, for example <code>{ "model": "glm-5.3", "temperature": 0.2 }</code>. This is also the place for <code>tools</code>, <code>tool_choice</code> and <code>response_format</code>.</dd>
+    </dl>
+
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>payload <span class="property-type">string | object</span></dt>
+        <dd>the answer, or an object when the answer is JSON.</dd>
+        <dt>response <span class="property-type">object</span></dt>
+        <dd>the full reply from the API: <code>choices</code> (with any <code>tool_calls</code>), <code>usage</code> and <code>model</code>.</dd>
+    </dl>
+
+    <h3>Details</h3>
+    <p>The model list and prices come from Sidehop each time you edit the node, with the uncensored models in a group of their own. To use a dedicated endpoint, put its name in <code>msg.sidehop.model</code>.</p>
+    <p><b>Zero data retention</b> uses only providers that keep neither prompts nor answers. Some models cost more with it, and a model without it returns an error.</p>
+    <p><b>Eco</b> works on the models that offer it and returns an error on the others.</p>
+    <p>Rate limits, server errors and lost connections are tried again twice. After that, or on any other error, the node raises an error that a Catch node can handle.</p>
+
+    <h3>References</h3>
+    <ul>
+        <li><a href="https://sidehop.com/docs/" target="_blank">Sidehop docs</a></li>
+        <li><a href="https://sidehop.com/uncensored-llm-api/" target="_blank">Uncensored models</a></li>
+        <li><a href="https://sidehop.com/pricing/" target="_blank">Prices</a></li>
+    </ul>
+</script>
+
+<script type="text/javascript">
+    (function () {
+        const optionalNumber = function (min, max) {
+            return function (v) {
+                if (v === "" || v === undefined || v === null) { return true; }
+                const n = Number(v);
+                return Number.isFinite(n) && n >= min && n <= max;
+            };
+        };
+
+        RED.nodes.registerType("sidehop-chat", {
+            category: "Sidehop",
+            color: "#8FE3B0",
+            defaults: {
+                name: { value: "" },
+                account: { value: "", type: "sidehop-config", required: true },
+                model: { value: "deepseek-v4.1-flash-1214-uncensored", required: true },
+                system: { value: "" },
+                temperature: { value: "", validate: optionalNumber(0, 2) },
+                maxTokens: { value: "", validate: optionalNumber(1, Infinity) },
+                reasoning: { value: "" },
+                timeout: { value: "300", validate: optionalNumber(1, Infinity) },
+                json: { value: false },
+                zdr: { value: false },
+                eco: { value: false }
+            },
+            inputs: 1,
+            outputs: 1,
+            icon: "sidehop.svg",
+            paletteLabel: "sidehop chat",
+            label: function () { return this.name || this.model || "sidehop chat"; },
+            labelStyle: function () { return this.name ? "node_label_italic" : ""; },
+            oneditprepare: function () {
+                const select = $("#node-input-model");
+                const current = this.model;
+                const option = function (id, text) { return $("<option>").val(id).text(text || id); };
+                const describe = function (m) {
+                    return m.input === undefined ? m.id : m.id + " ($" + m.input + " in, $" + m.output + " out per 1M tokens)";
+                };
+                // Shown until the list arrives, and kept if it never does.
+                select.append(option(current)).val(current);
+
+                const accountId = $("#node-input-account").val();
+                const query = accountId && accountId !== "_ADD_" ? { account: accountId } : {};
+                $.getJSON("sidehop/models", query).done(function (models) {
+                    const chosen = select.val();
+                    select.empty();
+                    [["Uncensored", true], ["Other models", false]].forEach(function (group) {
+                        const list = $("<optgroup>").attr("label", group[0]).appendTo(select);
+                        models.forEach(function (m) {
+                            if (m.uncensored === group[1]) { list.append(option(m.id, describe(m))); }
+                        });
+                    });
+                    if (!models.some(function (m) { return m.id === chosen; })) { select.prepend(option(chosen)); }
+                    select.val(chosen);
+                });
+            }
+        });
+    })();
+</script>

@@ -1,0 +1,26 @@
+name: Publish
+
+# Publishes to npm when a GitHub release is made. npm trusts this workflow
+# directly, so there is no token to store.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global npm@latest
+      - run: npm install --no-package-lock && npm test
+      - run: npm publish

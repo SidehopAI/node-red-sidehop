@@ -1,0 +1,10 @@
+[
+    { "id": "5de0c1a10001", "type": "tab", "label": "Sidehop chat", "disabled": false, "info": "" },
+    { "id": "5de0c1a10002", "type": "sidehop-config", "name": "Sidehop", "baseUrl": "https://api.sidehop.com/v1" },
+    { "id": "5de0c1a10003", "type": "comment", "z": "5de0c1a10001", "name": "Open the sidehop chat node, add your API key, deploy, then press the button", "info": "", "x": 350, "y": 60, "wires": [] },
+    { "id": "5de0c1a10004", "type": "inject", "z": "5de0c1a10001", "name": "Prompt", "props": [{ "p": "payload" }], "repeat": "", "crontab": "", "once": false, "onceDelay": 0.1, "topic": "", "payload": "Write a two-line threat from a pirate captain.", "payloadType": "str", "x": 130, "y": 120, "wires": [["5de0c1a10005"]] },
+    { "id": "5de0c1a10005", "type": "sidehop-chat", "z": "5de0c1a10001", "name": "", "account": "5de0c1a10002", "model": "deepseek-v4.1-flash-1214-uncensored", "system": "", "temperature": "", "maxTokens": "", "reasoning": "", "timeout": "300", "json": false, "zdr": false, "eco": false, "x": 370, "y": 120, "wires": [["5de0c1a10006"]] },
+    { "id": "5de0c1a10006", "type": "debug", "z": "5de0c1a10001", "name": "Answer", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "payload", "targetType": "msg", "x": 620, "y": 120, "wires": [] },
+    { "id": "5de0c1a10007", "type": "catch", "z": "5de0c1a10001", "name": "", "scope": ["5de0c1a10005"], "uncaught": false, "x": 370, "y": 180, "wires": [["5de0c1a10008"]] },
+    { "id": "5de0c1a10008", "type": "debug", "z": "5de0c1a10001", "name": "Error", "active": true, "tosidebar": true, "console": false, "tostatus": false, "complete": "error", "targetType": "msg", "x": 610, "y": 180, "wires": [] }
+]
